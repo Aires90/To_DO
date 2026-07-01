@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Productivity - Next-Gen To-Do Application</title>
+    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="Quantum Productivity: A premium, ultra-fast to-do application combining Glassmorphism, Pomodoro tracking, interactive background particles, custom charts, and natural language date parsing.">
+</head>
+<body>
+
+    <!-- Dynamic Particle Backdrop Layer -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main Core Dashboard App Panel -->
+    <main class="app-container" id="quantum-app" aria-label="Quantum Productivity Workspace">
+        
+        <!-- ==========================================
+             LEFT SIDEBAR PANEL
+             ========================================== -->
+        <section class="sidebar" aria-label="Navigation and Widgets">
+            <div>
+                <!-- Brand Identity -->
+                <div class="brand" id="brand-logo-trigger" role="banner" aria-label="Quantum Logo, double-click for surprise">
+                    <div class="brand-logo" aria-hidden="true">Q</div>
+                    <h1 class="brand-name">Quantum</h1>
+                </div>
+
+                <!-- Navigation Views Selector -->
+                <nav class="nav-menu" aria-label="Task lists navigation">
+                    <button class="nav-item active" data-view="all" id="nav-btn-all" aria-selected="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="9"></rect>
+                            <rect x="14" y="3" width="7" height="5"></rect>
+                            <rect x="14" y="12" width="7" height="9"></rect>
+                            <rect x="3" y="16" width="7" height="5"></rect>
+                        </svg>
+                        <span>All Tasks</span>
+                    </button>
+                    <button class="nav-item" data-view="today" id="nav-btn-today" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>Today</span>
+                    </button>
+                    <button class="nav-item" data-view="upcoming" id="nav-btn-upcoming" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>Upcoming</span>
+                    </button>
+                    <button class="nav-item" data-view="completed" id="nav-btn-completed" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>Completed</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Pomodoro timer box widget -->
+            <div class="pomodoro-widget" aria-label="Pomodoro Focus clock">
+                <div class="timer-container">
+                    <svg class="timer-svg" width="90" height="90">
+                        <defs>
+                            <linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#6366f1"></stop>
+                                <stop offset="100%" stop-color="#8b5cf6"></stop>
+                            </linearGradient>
+                        </defs>
+                        <circle class="timer-circle-bg" cx="45" cy="45" r="40"></circle>
+                        <circle class="timer-circle-progress" id="timer-progress" cx="45" cy="45" r="40"></circle>
+                    </svg>
+                    <div class="timer-text" id="timer-time" aria-live="polite">25:00</div>
+                </div>
+                <div class="timer-controls">
+                    <button class="timer-play-btn" id="timer-toggle" aria-label="Play or pause timer">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M8 5v14l11-7z"></path>
+                        </svg>
+                    </button>
+                    <div class="timer-mode-badge idle" id="timer-mode" role="status">Start Focus</div>
+                </div>
+            </div>
+
+            <!-- Sidebar control triggers -->
+            <div class="sidebar-footer">
+                <button class="footer-btn" id="sound-mute-btn" title="Toggle UI Sound Synthesizer" aria-label="Mute sound effects">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                </button>
+
+                <button class="footer-btn" id="focus-mode-btn" title="Toggle Focus Mode (Dim layout)" aria-label="Activate focus layout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                </button>
+
+                <button class="footer-btn" id="undo-btn" title="Undo Last Action" aria-label="Undo action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7v6h6"></path>
+                        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                    </svg>
+                </button>
+
+                <button class="footer-btn" id="redo-btn" title="Redo Last Action" aria-label="Redo action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 7v6h-6"></path>
+                        <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             CENTER MAIN CONTENT BOARD
+             ========================================== -->
+        <section class="main-content" aria-label="Tasks workspace board">
+            
+            <!-- Dashboard Top Welcome and Streak metrics -->
+            <div class="header-row">
+                <div>
+                    <h2 class="greeting-title" id="greeting-text">Welcome Back, Chief</h2>
+                    <p class="motivational-quote" id="motivational-quote">"Focus builds empires; discipline sustains them."</p>
+                </div>
+                
+                <!-- Streak Card -->
+                <div class="streak-card" id="streak-card" aria-label="Productivity Streak Tracker">
+                    <div class="streak-icon">🔥</div>
+                    <div class="streak-info">
+                        <div class="streak-val" id="streak-count">0</div>
+                        <div class="streak-lbl">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Controls Bar (Search + Filtering + Layout Switches) -->
+            <div class="controls-bar">
+                <div class="search-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" class="search-input" id="search-bar" placeholder="Search tasks... (Ctrl + K for palette)" aria-label="Search items">
+                </div>
+
+                <!-- Priority Filters -->
+                <select class="filter-select" id="filter-priority" aria-label="Filter by priority level">
+                    <option value="all">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+
+                <!-- Category Filters -->
+                <select class="filter-select" id="filter-category" aria-label="Filter by task category">
+                    <option value="all">All Categories</option>
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Wellness">Wellness</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <!-- View Toggle Buttons -->
+                <div class="view-switch" role="group" aria-label="View switcher options">
+                    <button class="view-btn active" data-target="list" id="toggle-list" aria-label="List View">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <circle cx="4" cy="6" r="1"></circle>
+                            <circle cx="4" cy="12" r="1"></circle>
+                            <circle cx="4" cy="18" r="1"></circle>
+                        </svg>
+                        List
+                    </button>
+                    <button class="view-btn" data-target="kanban" id="toggle-kanban" aria-label="Kanban Board View">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                            <line x1="15" y1="3" x2="15" y2="21"></line>
+                        </svg>
+                        Kanban
+                    </button>
+                    <button class="view-btn" data-target="calendar" id="toggle-calendar" aria-label="Calendar Monthly View">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Calendar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Add Creation Widget (Natural language input default) -->
+            <div class="quick-add-container" aria-label="Create a new task">
+                <div class="input-row">
+                    <input type="text" class="task-input" id="new-task-title" placeholder="Add a new task... (e.g. 'Read book tomorrow')" aria-label="New task name">
+                    <button class="add-task-btn" id="add-task-btn" aria-label="Submit task creation">Create</button>
+                </div>
+                <div class="meta-row">
+                    <!-- Dropdown attributes for tags -->
+                    <div class="meta-group">
+                        <select class="meta-select" id="new-task-priority" title="Select priority level" aria-label="Select priority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="critical">Critical Priority</option>
+                        </select>
+                        <select class="meta-select" id="new-task-category" title="Select tag category" aria-label="Select category">
+                            <option value="Work" selected>Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Wellness">Wellness</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="meta-group">
+                        <input type="date" class="meta-input" id="new-task-date" title="Set specific due date" aria-label="Due date input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 1: List View Container -->
+            <div class="view-panel active" id="view-list" role="tabpanel" aria-label="List display panel">
+                <div class="task-list" id="task-list-container">
+                    <!-- Tasks injected here dynamically -->
+                </div>
+            </div>
+
+            <!-- View 2: Kanban Board Container -->
+            <div class="view-panel" id="view-kanban" role="tabpanel" aria-label="Kanban board display panel">
+                <div class="kanban-grid">
+                    <!-- Column 1: TO-DO -->
+                    <div class="kanban-column" data-status="todo" aria-label="To Do Tasks Column">
+                        <div class="column-header">
+                            <h3 class="column-title">To Do</h3>
+                            <span class="column-count" id="count-kanban-todo">0</span>
+                        </div>
+                        <div class="kanban-cards-container" id="kanban-todo-container"></div>
+                    </div>
+                    <!-- Column 2: IN-PROGRESS -->
+                    <div class="kanban-column" data-status="progress" aria-label="In Progress Tasks Column">
+                        <div class="column-header">
+                            <h3 class="column-title">In Progress</h3>
+                            <span class="column-count" id="count-kanban-progress">0</span>
+                        </div>
+                        <div class="kanban-cards-container" id="kanban-progress-container"></div>
+                    </div>
+                    <!-- Column 3: REVIEW -->
+                    <div class="kanban-column" data-status="review" aria-label="Under Review Tasks Column">
+                        <div class="column-header">
+                            <h3 class="column-title">Review</h3>
+                            <span class="column-count" id="count-kanban-review">0</span>
+                        </div>
+                        <div class="kanban-cards-container" id="kanban-review-container"></div>
+                    </div>
+                    <!-- Column 4: COMPLETED -->
+                    <div class="kanban-column" data-status="done" aria-label="Completed Tasks Column">
+                        <div class="column-header">
+                            <h3 class="column-title">Completed</h3>
+                            <span class="column-count" id="count-kanban-done">0</span>
+                        </div>
+                        <div class="kanban-cards-container" id="kanban-done-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 3: Calendar View Container -->
+            <div class="view-panel" id="view-calendar" role="tabpanel" aria-label="Calendar month grid panel">
+                <div class="calendar-view-container">
+                    <div class="calendar-header">
+                        <h3 class="calendar-month-title" id="calendar-month-label">Month Name</h3>
+                        <div>
+                            <button class="footer-btn" id="calendar-prev-btn" aria-label="Previous month">&lt;</button>
+                            <button class="footer-btn" id="calendar-next-btn" aria-label="Next month">&gt;</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid-container">
+                        <!-- Grid cells injected dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+             RIGHT STATS PANEL (Asymmetric Visual Section)
+             ========================================== -->
+        <aside class="stats-panel" aria-label="Productivity Analytics Summary">
+            <!-- Weekly chart card -->
+            <div class="stats-card">
+                <h4 class="stats-card-title">Weekly Trend</h4>
+                <svg class="chart-svg" id="weekly-chart-svg" viewBox="0 0 320 150"></svg>
+            </div>
+
+            <!-- Category Donut breakdown card -->
+            <div class="stats-card">
+                <h4 class="stats-card-title">Categoric Ratio</h4>
+                <div class="donut-wrapper">
+                    <svg class="donut-svg" id="category-donut-svg" viewBox="0 0 150 150"></svg>
+                </div>
+            </div>
+
+            <!-- Data metrics card -->
+            <div class="stats-card">
+                <h4 class="stats-card-title">Productivity Score</h4>
+                <div class="metric-row">
+                    <div class="metric-box">
+                        <div class="metric-num" id="total-tasks-metric">0</div>
+                        <div class="metric-lbl">Total Tasks</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-num" id="efficiency-metric">0%</div>
+                        <div class="metric-lbl">Efficiency</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theme Quick Switching Widget -->
+            <div class="stats-card">
+                <h4 class="stats-card-title">Select Theme</h4>
+                <select class="filter-select" id="theme-selector" style="width: 100%; height: 36px; padding: 0 10px;" aria-label="Switch UI Theme">
+                    <option value="default">Default Glass</option>
+                    <option value="nordic">Nordic Sea</option>
+                    <option value="cyberpunk">Cyberpunk Neon</option>
+                    <option value="nature">Nature Mint</option>
+                    <option value="minimal">Stark Minimal</option>
+                </select>
+            </div>
+
+            <!-- Export / Import utility -->
+            <div class="stats-card" style="display: flex; flex-direction: column; gap: 8px;">
+                <h4 class="stats-card-title">Backup & Utilities</h4>
+                <div style="display: flex; gap: 8px;">
+                    <button class="add-task-btn" id="export-btn" style="flex: 1; padding: 6px; font-size: 11px; height: 30px;" aria-label="Export backup">Export</button>
+                    <button class="add-task-btn" id="import-btn" style="flex: 1; padding: 6px; font-size: 11px; height: 30px;" aria-label="Import backup">Import</button>
+                </div>
+                <input type="file" id="import-file-input" style="display: none;" accept=".json" aria-label="Upload JSON backup">
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ==========================================
+         COMMAND PALETTE OVERLAY MODAL (Ctrl + K)
+         ========================================== -->
+    <div class="modal-overlay" id="command-palette-overlay" role="dialog" aria-modal="true" aria-label="Command palette center">
+        <div class="command-palette">
+            <div class="palette-input-wrapper">
+                <svg class="palette-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" class="palette-input" id="palette-search-input" placeholder="Type a command or filter tasks..." aria-label="Command search">
+            </div>
+            <div class="palette-results" id="palette-results-container">
+                <!-- Command list populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Module JS Entry Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
